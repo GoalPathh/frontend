@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Loader2, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { PersonaResponse } from "@/lib/types";
 
@@ -31,16 +31,7 @@ const FEATURE_DESC: Record<string, string> = {
 export function PersonaCard({ persona, loading, onRefresh, windowDays, onWindowDaysChange }: Props) {
   const router = useRouter();
 
-  if (loading && !persona) {
-    return (
-      <div className="rounded-2xl border border-border bg-surface p-6 shadow-card">
-        <div className="flex items-center gap-2 text-foreground/55">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          <span className="text-xs font-bold uppercase tracking-wide">Menganalisis pola kamu...</span>
-        </div>
-      </div>
-    );
-  }
+  if (loading && !persona) return null;
 
   if (!persona) {
     return (
@@ -98,7 +89,7 @@ export function PersonaCard({ persona, loading, onRefresh, windowDays, onWindowD
             aria-label="Hitung ulang"
             className="flex size-8 items-center justify-center rounded-lg text-foreground/40 transition hover:bg-muted hover:text-primary disabled:cursor-not-allowed active:scale-95"
           >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            <Sparkles className="h-4 w-4" />
           </button>
         </div>
 

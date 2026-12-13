@@ -45,11 +45,13 @@ export function AIAdaptationSection({
   }, [range, reloadKey, onAnalysisLoaded]);
 
   const reload = () => setReloadKey((value) => value + 1);
-  const sourceLabel = data?.analysisSource === "ai"
-    ? "AI analysis"
-    : data?.analysisSource === "rules"
-      ? "Activity patterns"
-      : "Collecting activity";
+  const sourceLabel = data
+    ? data.analysisSource === "ai"
+      ? "AI analysis"
+      : data.analysisSource === "rules"
+        ? "Activity patterns"
+        : null
+    : null;
   const hasRepeatedWeekdays = data?.productivityByDay.some((day) => (day.observations ?? 0) >= 2) ?? false;
 
   return (
@@ -61,7 +63,7 @@ export function AIAdaptationSection({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-primary">AI Adaptation</p>
-                <span className="rounded-full border border-primary/15 bg-surface px-2.5 py-1 text-[10px] font-bold text-primary">{sourceLabel}</span>
+                {sourceLabel && <span className="rounded-full border border-primary/15 bg-surface px-2.5 py-1 text-[10px] font-bold text-primary">{sourceLabel}</span>}
               </div>
               <h2 className="mt-1 text-xl font-extrabold text-foreground sm:text-2xl">Understand your pattern. Adjust with intent.</h2>
               <p className="mt-1 max-w-2xl text-xs leading-5 text-foreground/60 sm:text-sm">
@@ -74,15 +76,6 @@ export function AIAdaptationSection({
           </span>
         </div>
       </div>
-
-      {!data && !error && (
-        <div className="p-5 sm:p-6" aria-live="polite">
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, index) => <div key={index} className="h-20 animate-pulse rounded-2xl bg-background" />)}
-          </div>
-          <p className="mt-4 text-sm text-foreground/55">Reading your real habit schedule and completion history…</p>
-        </div>
-      )}
 
       {error && !data && (
         <div className="m-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-coral/20 bg-coral/5 p-4 sm:m-6">

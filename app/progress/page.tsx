@@ -220,14 +220,6 @@ export default function ProgressPage() {
           </div>
         </section>
 
-        {loading && !overview && (
-          <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="h-32 animate-pulse rounded-[18px] border border-border bg-surface" />
-            ))}
-          </section>
-        )}
-
         {overview && !emptyState && (
           <>
             <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -300,15 +292,7 @@ export default function ProgressPage() {
 
         <AIAdaptationSection range={range} onAnalysisLoaded={handleAdaptationLoaded} />
 
-        {loading && !overview ? (
-          <section className="mb-6 grid gap-6 xl:grid-cols-[1.35fr_0.85fr]">
-            <div className="h-[320px] animate-pulse rounded-[20px] border border-border bg-surface" />
-            <div className="grid gap-6">
-              <div className="h-[240px] animate-pulse rounded-[20px] border border-border bg-surface" />
-              <div className="h-[240px] animate-pulse rounded-[20px] border border-border bg-surface" />
-            </div>
-          </section>
-        ) : emptyState ? (
+        {emptyState ? (
           <section className="rounded-[32px] border border-border bg-surface p-12 text-center shadow-sm">
             <div className="mx-auto mb-6 inline-flex h-20 w-20 items-center justify-center rounded-full bg-primary/10 text-primary">
               <Activity className="h-10 w-10" />

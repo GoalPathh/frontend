@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, Check, Droplet, BookOpen, Mic, Utensils, Sun, Moon, Target, Globe2, X } from "lucide-react";
+import { Bell, Check, Droplet, BookOpen, Mic, Utensils, Sun, Target, Globe2, X } from "lucide-react";
 import { NotificationsPanel } from "@/components/notifications-panel";
 import { todayService, TodayHabit } from "@/lib/todayService";
 import { TimeRange } from "@/lib/types";
@@ -14,7 +14,7 @@ function getHabitIcon(title: string, timeRange: TimeRange) {
   if (lower.includes("speak") || lower.includes("shadow")) return Mic;
   if (lower.includes("lunch") || lower.includes("meal") || lower.includes("food")) return Utensils;
   if (timeRange === "morning") return Sun;
-  if (timeRange === "evening") return Moon;
+  if (timeRange === "noon") return Sun;
   if (timeRange === "afternoon") return Target;
   return Globe2;
 }
@@ -84,7 +84,6 @@ export function TodayInteractiveClient({ planDate, habit }: { planDate?: string,
           onClick={handleToggle}
           aria-label={`${completed ? "Mark incomplete" : "Mark complete"}: ${habit.title}; ${habit.goalTitle}; ${habit.duration} minutes; ${xpDelta > 0 ? "+" : ""}${xpDelta} XP`}
           aria-pressed={completed}
-          aria-busy={isSaving}
           className={`w-full cursor-pointer rounded-[18px] border p-4 text-left transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none sm:p-5 ${
             completed
               ? "border-primary/50 bg-primary/5"

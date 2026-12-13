@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { AlertCircle, CalendarDays, Check, Clock3, Loader2, Pencil, Target, Trash2, X } from "lucide-react";
+import { AlertCircle, CalendarDays, Check, Clock3, Pencil, Target, Trash2, X } from "lucide-react";
 import { goalCategories, goalService } from "@/lib/goalService";
 import { milestoneService, type Milestone } from "@/lib/milestoneService";
 import { todayService, type TodayHabit } from "@/lib/todayService";
@@ -40,8 +40,8 @@ const periods: Array<{ label: string; value: GoalPeriod }> = [
 
 const timeLabels = {
   morning: "Morning",
+  noon: "Noon",
   afternoon: "Afternoon",
-  evening: "Evening",
   anytime: "Anytime",
 } as const;
 
@@ -279,7 +279,7 @@ export function GoalDetailDialog({ goalId, initialGoal, preview, onClose, onChan
           <div className="min-w-0">
             <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-primary">Goal details</p>
             <h2 id="goal-detail-title" className="mt-1 break-words text-xl font-extrabold text-foreground sm:text-2xl">
-              {goal?.title ?? (loading ? "Loading goal" : "Goal details")}
+              {goal?.title ?? "Goal details"}
             </h2>
           </div>
           <button
@@ -294,12 +294,7 @@ export function GoalDetailDialog({ goalId, initialGoal, preview, onClose, onChan
         </header>
 
         <div className="space-y-6 p-5 sm:p-7">
-          {loading ? (
-            <div className="flex min-h-40 items-center justify-center gap-3 text-sm font-semibold text-foreground/60" role="status">
-              <Loader2 aria-hidden="true" className="size-5 animate-spin text-primary" />
-              Loading goal details...
-            </div>
-          ) : loadError ? (
+          {loading ? null : loadError ? (
             <div className="rounded-[18px] border border-coral/25 bg-coral/10 p-5" role="alert">
               <div className="flex items-start gap-3 text-sm font-semibold text-coral">
                 <AlertCircle aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
@@ -407,7 +402,6 @@ export function GoalDetailDialog({ goalId, initialGoal, preview, onClose, onChan
                     Cancel
                   </button>
                   <button type="submit" disabled={busyAction !== null || !draft.title.trim()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-extrabold text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-                    {busyAction === "save" && <Loader2 aria-hidden="true" className="size-4 animate-spin" />}
                     Save changes
                   </button>
                 </div>
@@ -454,7 +448,6 @@ export function GoalDetailDialog({ goalId, initialGoal, preview, onClose, onChan
                     <ul className="space-y-2">
                       {goal.habits.map((habit) => {
                         const todayHabit = todayHabits.find((item) => item.id === habit.id);
-                        const isBusy = busyAction === habit.id;
                         return (
                           <li key={habit.id} className="flex items-center gap-3 rounded-[16px] border border-border bg-background p-3">
                             {todayHabit ? (
@@ -463,7 +456,6 @@ export function GoalDetailDialog({ goalId, initialGoal, preview, onClose, onChan
                                 disabled={busyAction !== null}
                                 aria-label={`${todayHabit.completed ? "Mark incomplete" : "Mark complete"}: ${habit.title}`}
                                 aria-pressed={todayHabit.completed}
-                                aria-busy={isBusy}
                                 onClick={() => void handleToggleHabit(todayHabit)}
                                 className={`flex size-11 shrink-0 items-center justify-center rounded-xl border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60 ${todayHabit.completed ? "border-primary bg-primary text-white" : "border-border bg-surface text-primary hover:border-primary"}`}
                               >
@@ -521,7 +513,7 @@ export function GoalDetailDialog({ goalId, initialGoal, preview, onClose, onChan
 
                 <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-between">
                   <button type="button" disabled={busyAction !== null} onClick={() => void handleDelete()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-coral/30 px-5 py-2 text-sm font-bold text-coral transition hover:bg-coral/10 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral">
-                    {busyAction === "delete" ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <Trash2 aria-hidden="true" className="size-4" />}
+                    <Trash2 aria-hidden="true" className="size-4" />
                     Delete goal
                   </button>
                   <button type="button" disabled={busyAction !== null} onClick={beginEditing} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-extrabold text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">

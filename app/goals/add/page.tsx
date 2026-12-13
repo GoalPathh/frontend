@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Plus, Sparkles } from "lucide-react";
 import { Goal, GoalCategory, Habit, GoalFormData, GoalPeriod } from "@/lib/types";
-import { goalCategories, goalService } from "@/lib/goalService";
+import { goalCategories, goalService, type HabitSuggestionAnswers } from "@/lib/goalService";
 import { StepIndicator } from "@/components/goals/step-indicator";
 import { GoalSuggestionChip } from "@/components/goals/goal-suggestion-chip";
 import { HabitSuggestionCard } from "@/components/goals/habit-suggestion-card";
@@ -29,12 +29,139 @@ const PERIODS: { label: string; value: GoalPeriod }[] = [
   { label: "1 Year", value: "1year" },
 ];
 
+type QuestionChoice = { value: string; label: string };
+type PersonalizationQuestion = {
+  key: "startingPoint" | "focusArea";
+  label: string;
+  options: QuestionChoice[];
+};
+type PersonalizationFormAnswers = Omit<HabitSuggestionAnswers, "minutesAvailable"> & {
+  minutesAvailable: HabitSuggestionAnswers["minutesAvailable"] | "";
+};
+
+const EMPTY_PERSONALIZATION_ANSWERS: PersonalizationFormAnswers = {
+  startingPoint: "",
+  focusArea: "",
+  minutesAvailable: "",
+};
+
+const MINUTES_AVAILABLE_OPTIONS: QuestionChoice[] = [
+  { value: "5-10", label: "5–10 minutes" },
+  { value: "15-20", label: "15–20 minutes" },
+  { value: "30+", label: "30 minutes or more" },
+];
+
+function getPersonalizationQuestions(goalTitle: string, category: GoalCategory): PersonalizationQuestion[] {
+  const title = goalTitle.toLowerCase();
+  const isLanguageGoal = category === "language" || /english|inggris|bahasa|language|vocabulary|speaking|speak|fluent|fasih|spanish|spanyol|japanese|jepang|mandarin|chinese|french|prancis|german|jerman|korean|korea|italian|italia|arabic|arab/i.test(title);
+  const isFitnessGoal = category === "fitness" || (category === "other" && /weight|fitness|workout|exercise|olahraga|lari|kebugaran|berat badan|marathon|muscle|gym|running|\brun\b|\bfit\b/i.test(title));
+  const isCreativeGoal = category === "creativity" || (category === "other" && /draw|paint|music|design|creative|content creator|menulis|melukis|menggambar|musik|guitar|piano|photography/i.test(title));
+  const isSkillGoal = category === "skills" || category === "learning" || (category === "other" && /code|coding|developer|programming|pemrograman|ngoding|learn|study|belajar|skill/i.test(title));
+  if (isLanguageGoal) {
+    const languageName = /english|inggris/i.test(title) ? "English"
+      : /spanish|spanyol/i.test(title) ? "Spanish"
+        : /japanese|jepang/i.test(title) ? "Japanese"
+          : /mandarin|chinese|tiongkok/i.test(title) ? "Mandarin"
+            : /french|prancis/i.test(title) ? "French"
+              : /german|jerman/i.test(title) ? "German"
+                : /korean|korea/i.test(title) ? "Korean"
+                  : /italian|italia/i.test(title) ? "Italian"
+                    : /arabic|arab/i.test(title) ? "Arabic"
+                : "the language you are learning";
+    return [
+      {
+        key: "startingPoint",
+        label: languageName === "the language you are learning"
+          ? "What is your current level in the language you are learning?"
+          : `What is your current ${languageName} level?`,
+        options: [
+          { value: "beginner", label: "Beginner (A1)" },
+          { value: "elementary", label: "Elementary (A2)" },
+          { value: "intermediate", label: "Intermediate (B1–B2)" },
+          { value: "advanced", label: "Advanced (C1+)" },
+        ],
+      },
+      {
+        key: "focusArea",
+        label: "Which skill do you want to focus on?",
+        options: [
+          { value: "speaking", label: "Speaking" },
+          { value: "listening", label: "Listening" },
+          { value: "reading", label: "Reading" },
+          { value: "writing", label: "Writing" },
+        ],
+      },
+    ];
+  }
+
+  if (isFitnessGoal) {
+    return [
+      {
+        key: "startingPoint",
+        label: "How active are you right now?",
+        options: [
+          { value: "beginner", label: "I am just getting started" },
+          { value: "intermediate", label: "I exercise sometimes" },
+          { value: "advanced", label: "I exercise regularly" },
+        ],
+      },
+      {
+        key: "focusArea",
+        label: "What would you like to focus on?",
+        options: [
+          { value: "strength", label: "Strength" },
+          { value: "endurance", label: "Endurance" },
+          { value: "mobility", label: "Mobility" },
+          { value: "consistency", label: "Building consistency" },
+        ],
+      },
+    ];
+  }
+
+  return [
+    {
+      key: "startingPoint",
+      label: "How much experience do you have with this goal?",
+      options: [
+        { value: "beginner", label: "I am just getting started" },
+        { value: "intermediate", label: "I have some experience" },
+        { value: "advanced", label: "I am experienced" },
+      ],
+    },
+    {
+      key: "focusArea",
+      label: isCreativeGoal ? "What would you like to work on?" : "What would help you move forward?",
+      options: isCreativeGoal
+        ? [
+            { value: "fundamentals", label: "Learn the fundamentals" },
+            { value: "develop-style", label: "Develop my style" },
+            { value: "complete-projects", label: "Finish creative projects" },
+            { value: "consistency", label: "Build a consistent practice" },
+          ]
+        : isSkillGoal
+          ? [
+              { value: "fundamentals", label: "Learn the fundamentals" },
+              { value: "practice", label: "Practice the core skill" },
+              { value: "small-project", label: "Apply it in a small project" },
+              { value: "consistency", label: "Build a consistent practice" },
+            ]
+          : [
+              { value: "fundamentals", label: "Learn the basics" },
+              { value: "practice", label: "Practice the main action" },
+              { value: "small-project", label: "Complete a small milestone" },
+              { value: "consistency", label: "Build a consistent routine" },
+            ],
+    },
+  ];
+}
+
 export default function AddGoalPage() {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState(1);
   const [showSuccess, setShowSuccess] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [suggestingHabits, setSuggestingHabits] = useState(false);
 
   // Step 1 state
   const [customGoal, setCustomGoal] = useState("");
@@ -45,6 +172,9 @@ export default function AddGoalPage() {
   // Step 2 state
   const [availableHabits, setAvailableHabits] = useState<Habit[]>([]);
   const [selectedHabits, setSelectedHabits] = useState<Habit[]>([]);
+  const [suggestionsContext, setSuggestionsContext] = useState("");
+  const [personalizationContext, setPersonalizationContext] = useState("");
+  const [personalizationAnswers, setPersonalizationAnswers] = useState<PersonalizationFormAnswers>(EMPTY_PERSONALIZATION_ANSWERS);
 
   // Step 3 state
   const [habitSettings, setHabitSettings] = useState<Record<string, Habit>>({});
@@ -57,17 +187,8 @@ export default function AddGoalPage() {
     "all" | "important" | "none"
   >("all");
 
-  // Step 4 state
+  // Step 5 state
   const [reviewData, setReviewData] = useState<Goal | null>(null);
-
-  // Update available habits when selected goal changes
-  useEffect(() => {
-    const goalTitle = selectedGoal || customGoal;
-    if (goalTitle) {
-      const suggestions = goalService.getHabitSuggestions(goalTitle);
-      setAvailableHabits(suggestions);
-    }
-  }, [selectedGoal, customGoal]);
 
   // Calculate target date when period is selected
   useEffect(() => {
@@ -86,23 +207,56 @@ export default function AddGoalPage() {
 
   const handleStep1Continue = () => {
     const goalTitle = selectedGoal || customGoal;
-    if (goalTitle && selectedPeriod) {
-      setCurrentStep(2);
+    if (!goalTitle || !selectedPeriod) return;
+
+    const context = `${selectedCategory}:${goalTitle.trim()}`;
+    if (personalizationContext !== context) {
+      setPersonalizationAnswers(EMPTY_PERSONALIZATION_ANSWERS);
+      setPersonalizationContext(context);
+      setSuggestionsContext("");
+      setAvailableHabits([]);
+      setSelectedHabits([]);
+      setHabitSettings({});
+    }
+    setCurrentStep(2);
+  };
+
+  const handleStep2Continue = async () => {
+    const goalTitle = selectedGoal || customGoal;
+    const { startingPoint, focusArea, minutesAvailable } = personalizationAnswers;
+    if (!goalTitle || !startingPoint || !focusArea || !minutesAvailable || suggestingHabits) return;
+
+    const answers: HabitSuggestionAnswers = { startingPoint, focusArea, minutesAvailable };
+    const context = `${selectedCategory}:${goalTitle.trim()}:${JSON.stringify(answers)}`;
+    if (suggestionsContext === context) {
+      setCurrentStep(3);
+      return;
+    }
+
+    setSuggestingHabits(true);
+    try {
+      const suggestions = await goalService.getRecommendedHabitSuggestions(goalTitle, selectedCategory, answers);
+      setAvailableHabits(suggestions);
+      setSelectedHabits([]);
+      setSuggestionsContext(context);
+      setCurrentStep(3);
+    } finally {
+      setSuggestingHabits(false);
     }
   };
 
-  const handleStep2Continue = () => {
+  const handleStep3Continue = () => {
     if (selectedHabits.length > 0) {
       const settings: Record<string, Habit> = {};
       selectedHabits.forEach((habit) => {
         settings[habit.id] = habit;
       });
       setHabitSettings(settings);
-      setCurrentStep(3);
+      setCurrentStep(4);
     }
   };
 
-  const handleStep3Continue = () => {
+  const handleStep4Continue = () => {
     const goalTitle = selectedGoal || customGoal;
     const review: Goal = {
       id: Date.now().toString(),
@@ -119,7 +273,7 @@ export default function AddGoalPage() {
       updatedAt: new Date().toISOString(),
     };
     setReviewData(review);
-    setCurrentStep(4);
+    setCurrentStep(5);
   };
 
   const handleSaveGoal = async () => {
@@ -155,7 +309,12 @@ export default function AddGoalPage() {
     router.push("/goals");
   };
 
-  const steps = ["Goal", "Habits", "Schedule", "Review"];
+  const steps = ["Goal", "Personalize", "Habits", "Schedule", "Review"];
+  const goalTitle = selectedGoal || customGoal;
+  const personalizationQuestions = getPersonalizationQuestions(goalTitle, selectedCategory);
+  const personalizationComplete = Boolean(
+    personalizationAnswers.startingPoint && personalizationAnswers.focusArea && personalizationAnswers.minutesAvailable,
+  );
 
   return (
     <div className="min-h-screen bg-background pb-20 lg:pl-[272px]">
@@ -164,6 +323,7 @@ export default function AddGoalPage() {
       <header className="fixed top-0 z-40 w-full border-b border-border bg-background/90 px-6 py-4 backdrop-blur-xl md:px-10 lg:left-[272px] lg:w-[calc(100%-272px)]">
         <div className="max-w-3xl mx-auto flex items-center gap-4">
           <button
+            disabled={suggestingHabits}
             onClick={() => {
               if (currentStep > 1) {
                 setCurrentStep(currentStep - 1);
@@ -321,19 +481,19 @@ export default function AddGoalPage() {
           </div>
         )}
 
-        {/* Step 2: Habit Breakdown */}
+        {/* Step 2: Personalize suggestions */}
         {currentStep === 2 && (
           <div className="space-y-8">
             <div>
               <h2 className="text-3xl font-bold text-foreground mb-2">
-                AI Habit Breakdown
+                Personalize Your Goal
               </h2>
               <p className="text-foreground/60">
-                GoalPath recommends small habits to help you stay consistent.
+                A few quick answers help us suggest habits that fit your starting point.
               </p>
               <div className="mt-4 p-4 bg-surface border border-border rounded-lg">
                 <p className="font-semibold text-foreground">
-                  {selectedGoal || customGoal}
+                  {goalTitle}
                 </p>
                 <p className="mt-1 text-xs font-medium uppercase tracking-[0.16em] text-primary/80">
                   {selectedCategory}
@@ -341,31 +501,47 @@ export default function AddGoalPage() {
               </div>
             </div>
 
-            {/* Habit Suggestions */}
-            <div>
-              <p className="text-sm font-semibold text-foreground/60 mb-3">
-                Select 1 or more habits:
-              </p>
-              <div className="space-y-3">
-                {availableHabits.map((habit) => (
-                  <HabitSuggestionCard
-                    key={habit.id}
-                    habit={habit}
-                    isSelected={selectedHabits.some((h) => h.id === habit.id)}
-                    onToggle={() => {
-                      const isSelected = selectedHabits.some(
-                        (h) => h.id === habit.id
-                      );
-                      if (isSelected) {
-                        setSelectedHabits(
-                          selectedHabits.filter((h) => h.id !== habit.id)
-                        );
-                      } else {
-                        setSelectedHabits([...selectedHabits, habit]);
-                      }
-                    }}
-                  />
-                ))}
+            <div className="space-y-5">
+              {personalizationQuestions.map((question) => (
+                <div key={question.key}>
+                  <label htmlFor={`goal-answer-${question.key}`} className="mb-2 block text-sm font-semibold text-foreground">
+                    {question.label}
+                  </label>
+                  <select
+                    id={`goal-answer-${question.key}`}
+                    value={personalizationAnswers[question.key]}
+                    onChange={(event) => setPersonalizationAnswers((current) => ({
+                      ...current,
+                      [question.key]: event.target.value,
+                    }))}
+                    className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-foreground focus:border-primary focus:outline-none"
+                  >
+                    <option value="" disabled>Choose an answer</option>
+                    {question.options.map((option) => (
+                      <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+
+              <div>
+                <label htmlFor="goal-answer-minutes" className="mb-2 block text-sm font-semibold text-foreground">
+                  How much time can you spend on each habit per day?
+                </label>
+                <select
+                  id="goal-answer-minutes"
+                  value={personalizationAnswers.minutesAvailable}
+                  onChange={(event) => setPersonalizationAnswers((current) => ({
+                    ...current,
+                    minutesAvailable: event.target.value as PersonalizationFormAnswers["minutesAvailable"],
+                  }))}
+                  className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-foreground focus:border-primary focus:outline-none"
+                >
+                  <option value="" disabled>Choose an answer</option>
+                  {MINUTES_AVAILABLE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </select>
               </div>
             </div>
 
@@ -373,15 +549,16 @@ export default function AddGoalPage() {
             <div className="flex gap-3">
               <button
                 onClick={() => setCurrentStep(1)}
+                disabled={suggestingHabits}
                 className="flex-1 px-4 py-3 rounded-xl border-2 border-border text-foreground font-bold hover:bg-muted transition-all"
               >
                 Back
               </button>
               <button
                 onClick={handleStep2Continue}
-                disabled={selectedHabits.length === 0}
+                disabled={!personalizationComplete || suggestingHabits}
                 className={`flex-1 px-4 py-3 rounded-xl font-bold transition-all ${
-                  selectedHabits.length > 0
+                  personalizationComplete
                     ? "bg-primary text-white hover:bg-primary/90"
                     : "bg-muted text-foreground/60 cursor-not-allowed"
                 }`}
@@ -392,8 +569,57 @@ export default function AddGoalPage() {
           </div>
         )}
 
-        {/* Step 3: Habit Settings */}
+        {/* Step 3: Habit Breakdown */}
         {currentStep === 3 && (
+          <div className="space-y-8">
+            <div>
+              <h2 className="text-3xl font-bold text-foreground mb-2">AI Habit Breakdown</h2>
+              <p className="text-foreground/60">GoalPath recommends small habits based on your goal and answers.</p>
+              <div className="mt-4 rounded-lg border border-border bg-surface p-4">
+                <p className="font-semibold text-foreground">{goalTitle}</p>
+                <p className="mt-1 text-xs font-medium uppercase tracking-[0.16em] text-primary/80">{selectedCategory}</p>
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-3 text-sm font-semibold text-foreground/60">Select 1 or more habits:</p>
+              <div className="space-y-3">
+                {availableHabits.map((habit) => (
+                  <HabitSuggestionCard
+                    key={habit.id}
+                    habit={habit}
+                    isSelected={selectedHabits.some((selected) => selected.id === habit.id)}
+                    onToggle={() => {
+                      const isSelected = selectedHabits.some((selected) => selected.id === habit.id);
+                      setSelectedHabits((current) => isSelected
+                        ? current.filter((selected) => selected.id !== habit.id)
+                        : [...current, habit]);
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => setCurrentStep(2)}
+                className="flex-1 rounded-xl border-2 border-border px-4 py-3 font-bold text-foreground transition-all hover:bg-muted"
+              >
+                Back
+              </button>
+              <button
+                onClick={handleStep3Continue}
+                disabled={selectedHabits.length === 0}
+                className={`flex-1 rounded-xl px-4 py-3 font-bold transition-all ${selectedHabits.length > 0 ? "bg-primary text-white hover:bg-primary/90" : "cursor-not-allowed bg-muted text-foreground/60"}`}
+              >
+                Continue
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Step 4: Habit Settings */}
+        {currentStep === 4 && (
           <div className="space-y-8">
             <div>
               <h2 className="text-3xl font-bold text-foreground mb-2">
@@ -493,13 +719,13 @@ export default function AddGoalPage() {
             {/* Continue Button */}
             <div className="flex gap-3">
               <button
-                onClick={() => setCurrentStep(2)}
+                onClick={() => setCurrentStep(3)}
                 className="flex-1 px-4 py-3 rounded-xl border-2 border-border text-foreground font-bold hover:bg-muted transition-all"
               >
                 Back
               </button>
               <button
-                onClick={handleStep3Continue}
+                onClick={handleStep4Continue}
                 className="flex-1 px-4 py-3 rounded-xl bg-primary text-white font-bold hover:bg-primary/90 transition-all"
               >
                 Continue
@@ -508,8 +734,8 @@ export default function AddGoalPage() {
           </div>
         )}
 
-        {/* Step 4: Review */}
-        {currentStep === 4 && reviewData && (
+        {/* Step 5: Review */}
+        {currentStep === 5 && reviewData && (
           <div className="space-y-8">
             <div>
               <h2 className="text-3xl font-bold text-foreground mb-2">
@@ -525,7 +751,7 @@ export default function AddGoalPage() {
             {/* Continue Button */}
             <div className="flex gap-3">
               <button
-                onClick={() => setCurrentStep(3)}
+                onClick={() => setCurrentStep(4)}
                 className="flex-1 px-4 py-3 rounded-xl border-2 border-border text-foreground font-bold hover:bg-muted transition-all"
               >
                 Back
@@ -534,9 +760,9 @@ export default function AddGoalPage() {
               <button
                 onClick={handleSaveGoal}
                 disabled={saving}
-                className="flex-1 px-4 py-3 rounded-xl bg-primary text-white font-bold hover:bg-primary/90 transition-all disabled:cursor-wait disabled:opacity-60"
+                className="flex-1 px-4 py-3 rounded-xl bg-primary text-white font-bold hover:bg-primary/90 transition-all disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {saving ? "Saving..." : "Save Goal"}
+                Save Goal
               </button>
             </div>
           </div>

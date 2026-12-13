@@ -10,7 +10,6 @@ import {
   CreditCard,
   Flame,
   KeyRound,
-  Loader2,
   LogOut,
   Palette,
   ShieldCheck,
@@ -47,7 +46,7 @@ function formatNumber(value: number) {
 
 export function ProfileHub() {
   const router = useRouter();
-  const { overview, loading, error, reload } = useProfileOverview("/profile");
+  const { overview, error, reload } = useProfileOverview("/profile");
   const [loggingOut, setLoggingOut] = useState(false);
   const [subscription, setSubscription] = useState<SubscriptionResponse | null>(null);
   const [subscriptionLoading, setSubscriptionLoading] = useState(true);
@@ -93,17 +92,6 @@ export function ProfileHub() {
     } finally {
       setTrialStarting(false);
     }
-  }
-
-  if (loading && !overview) {
-    return (
-      <div className="space-y-5 sm:space-y-6" aria-label="Loading profile" aria-busy="true">
-        <div className="h-36 animate-pulse rounded-[24px] border border-border bg-surface sm:h-52 sm:rounded-[28px]" />
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, index) => <div key={index} className="h-24 animate-pulse rounded-[18px] border border-border bg-surface sm:h-28 sm:rounded-[22px]" />)}
-        </div>
-      </div>
-    );
   }
 
   if (error && !overview) {
@@ -153,18 +141,16 @@ export function ProfileHub() {
               <p id="profile-overview-title" className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-primary sm:text-xs sm:tracking-[0.2em]">Profile Overview</p>
               <h2 className="mt-1 break-words text-xl font-extrabold leading-tight text-foreground sm:mt-2 sm:text-3xl">{profile.name}</h2>
               <div aria-live="polite">
-                {subscriptionLoading ? (
-                  <p className="mt-1 text-xs font-semibold text-foreground/55 sm:text-sm">Loading plan status</p>
-                ) : subscription?.trialEligible ? (
+                {subscriptionLoading ? null : subscription?.trialEligible ? (
                   <div className="mt-2">
                     <button
                       type="button"
                       onClick={() => void handleStartTrial()}
                       disabled={trialStarting}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-extrabold text-white transition hover:bg-primary/90 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-extrabold text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     >
-                      {trialStarting ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <Sparkles aria-hidden="true" className="size-4" />}
-                      {trialStarting ? "Starting trial..." : `Start ${subscription.trialPeriodDays}-day Premium trial`}
+                      <Sparkles aria-hidden="true" className="size-4" />
+                      Start {subscription.trialPeriodDays}-day Premium trial
                     </button>
                     <p className="mt-1 text-[10px] font-medium leading-4 text-foreground/55">No payment details needed. Returns to Free without an automatic charge.</p>
                   </div>
@@ -262,9 +248,9 @@ export function ProfileHub() {
           <h2 id="danger-zone-title" className="mt-1 text-sm font-extrabold text-foreground sm:text-lg">Log out of GoalPath</h2>
           <p className="mt-1 hidden text-sm text-foreground/55 sm:block">You will need to sign in again to access your account.</p>
         </div>
-        <button type="button" onClick={() => void handleLogout()} disabled={loggingOut} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-coral/30 bg-surface px-3 py-2.5 text-xs font-extrabold text-coral transition hover:bg-coral/10 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 sm:px-5 sm:text-sm">
-          {loggingOut ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <LogOut aria-hidden="true" className="size-4" />}
-          {loggingOut ? "Logging out..." : "Log out"}
+        <button type="button" onClick={() => void handleLogout()} disabled={loggingOut} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-coral/30 bg-surface px-3 py-2.5 text-xs font-extrabold text-coral transition hover:bg-coral/10 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 sm:px-5 sm:text-sm">
+          <LogOut aria-hidden="true" className="size-4" />
+          Log out
         </button>
       </section>
     </div>

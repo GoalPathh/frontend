@@ -7,7 +7,6 @@ import {
   BarChart3,
   Wallet,
   CheckCircle2,
-  Loader2,
   MessageSquare,
   MessageSquarePlus,
   Pencil,
@@ -41,6 +40,8 @@ type AppSidebarProps = {
   onNavigate?: () => void;
   prefetchTodayGoals?: boolean;
 };
+
+let appRoutesWarmed = false;
 
 const mainMenu = [
   { key: "today", label: "Today", href: "/today", Icon: CheckCircle2 },
@@ -81,6 +82,27 @@ export function AppSidebar({
   }, []);
 
   useEffect(() => {
+    if (process.env.NODE_ENV !== "development" || appRoutesWarmed) return;
+    appRoutesWarmed = true;
+    void Promise.allSettled(
+      [
+        "/today",
+        "/goals",
+        "/goals/add",
+        "/progress",
+        "/coach",
+        "/profile",
+        "/profile/subscription",
+        "/profile/personal-info",
+        "/profile/notifications",
+        "/profile/appearance",
+        "/profile/privacy",
+        "/profile/security",
+      ].map((route) => fetch(route)),
+    );
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
     let receivedUpdate = false;
     const updateSubscription = (event: Event) => {
@@ -106,7 +128,7 @@ export function AppSidebar({
   const profileSubtitle = subscription
     ? describeSubscriptionStatus(subscription)
     : subscriptionLoading
-      ? "Loading plan status"
+      ? ""
       : "Plan status unavailable";
 
   return (
@@ -303,12 +325,8 @@ function CoachSessionsPanel({ onNavigate }: { onNavigate?: () => void }) {
           disabled={creating}
           className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white shadow-lg shadow-primary/20 transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
         >
-          {creating ? (
-            <Loader2 aria-hidden="true" className="h-4 w-4 motion-safe:animate-spin" />
-          ) : (
-            <Plus aria-hidden="true" className="h-4 w-4" />
-          )}
-          {creating ? "Membuat..." : "New Session"}
+          <Plus aria-hidden="true" className="h-4 w-4" />
+          New Session
         </button>
       </div>
 
@@ -322,11 +340,7 @@ function CoachSessionsPanel({ onNavigate }: { onNavigate?: () => void }) {
           </span>
         </div>
 
-        {loading && sessions.length === 0 ? (
-          <div className="flex items-center gap-2 px-3 py-4 text-[11px] text-foreground/70">
-            <Loader2 aria-hidden="true" className="h-3 w-3 motion-safe:animate-spin" /> Memuat...
-          </div>
-        ) : sessions.length === 0 ? (
+        {loading && sessions.length === 0 ? null : sessions.length === 0 ? (
           <div className="rounded-xl border border-dashed border-primary-soft/40 bg-background px-4 py-6 text-center">
             <MessageSquarePlus aria-hidden="true" className="mx-auto mb-2 h-5 w-5 text-foreground/70" />
             <p className="text-[11px] font-medium leading-5 text-foreground/70">

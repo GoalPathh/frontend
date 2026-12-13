@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { KeyRound, Loader2, LockKeyhole, Save } from "lucide-react";
+import { KeyRound, LockKeyhole, Save } from "lucide-react";
 import { ProfilePageHeader } from "@/components/profile/profile-page-header";
 import { useProfileOverview } from "@/components/profile/use-profile-overview";
 import { authService } from "@/lib/authService";
@@ -43,9 +43,7 @@ export function SecuritySettings() {
   return (
     <>
       <ProfilePageHeader title="Security" description="Change the password you use to sign in to GoalPath." />
-      {loading && !overview ? (
-        <div className="h-72 animate-pulse rounded-[28px] border border-border bg-surface" aria-label="Loading security settings" aria-busy="true" />
-      ) : error && !overview ? (
+      {loading && !overview ? null : error && !overview ? (
         <div className="rounded-[24px] border border-coral/25 bg-coral/10 p-6" role="alert"><p className="text-sm font-semibold text-coral">{error}</p><button type="button" onClick={() => void reload()} className="mt-4 min-h-11 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-white">Try again</button></div>
       ) : overview ? (
         <form onSubmit={handleSave} className="max-w-3xl rounded-[28px] border border-primary-soft/40 bg-surface p-5 shadow-card sm:p-7">
@@ -66,9 +64,9 @@ export function SecuritySettings() {
           </div>
           {feedback && <p role={feedback.tone === "error" ? "alert" : "status"} className={`mt-5 rounded-2xl px-4 py-3 text-sm font-semibold ${feedback.tone === "error" ? "border border-coral/25 bg-coral/10 text-coral" : "border border-primary/20 bg-primary/10 text-primary"}`}>{feedback.message}</p>}
           <div className="mt-6 flex justify-end border-t border-border pt-5">
-            <button type="submit" disabled={saving} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-primary/20 transition hover:bg-primary/90 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-              {saving ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <Save aria-hidden="true" className="size-4" />}
-              {saving ? "Saving…" : "Save Password"}
+            <button type="submit" disabled={saving} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-primary/20 transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <Save aria-hidden="true" className="size-4" />
+              Save Password
             </button>
           </div>
           <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-foreground/50"><KeyRound aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" /> Password changes are handled by GoalPath authentication and are not stored in your profile settings.</p>

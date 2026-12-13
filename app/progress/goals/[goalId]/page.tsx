@@ -70,8 +70,6 @@ function GoalReviewContent() {
         </div>
 
         {error && <p role="alert" className="mb-4 rounded-2xl border border-coral/20 bg-coral/5 p-4 text-sm font-semibold text-coral">{error}</p>}
-        {!review && !error && <div className="space-y-4" aria-live="polite"><div className="h-40 animate-pulse rounded-[24px] bg-surface" /><div className="h-60 animate-pulse rounded-[24px] bg-surface" /><p className="text-sm text-foreground/55">Loading goal activity and schedule…</p></div>}
-
         {review && (
           <>
             <section className="mb-5 rounded-[24px] border border-primary/20 bg-surface p-5 shadow-card sm:p-7">

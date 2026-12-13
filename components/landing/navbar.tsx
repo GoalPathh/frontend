@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { navigation } from "@/lib/landing-content";
@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from "framer-motion";
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const authRoutesWarmed = useRef(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -19,6 +20,12 @@ export function Navbar() {
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "development" || authRoutesWarmed.current) return;
+    authRoutesWarmed.current = true;
+    void Promise.allSettled([fetch("/login"), fetch("/register")]);
   }, []);
 
   // Prevent scroll when mobile menu is open

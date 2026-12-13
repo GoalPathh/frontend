@@ -15,7 +15,6 @@ import {
   Sparkles,
   Target,
   X,
-  Loader2,
   Zap,
   AlertCircle
 } from "lucide-react";
@@ -1138,15 +1137,6 @@ function CoachPageContent() {
                   </div>
                 )}
 
-                {isLoading && (
-                  <CoachMessage>
-                    <div className="flex items-center gap-2 text-foreground/60">
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Thinking...</span>
-                    </div>
-                  </CoachMessage>
-                )}
-
                 <div ref={bottomRef} />
               </div>
             </section>
@@ -1169,11 +1159,7 @@ function CoachPageContent() {
                       <span className="ml-1 opacity-80">· Reset 00:00 UTC besok</span>
                     )}
                   </div>
-                ) : (
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-muted/50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground/40">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" /> Memuat kuota...
-                  </div>
-                )}
+                ) : null}
               </div>
 
               <div className="rounded-2xl border border-border bg-surface p-2 shadow-card focus-within:border-primary/40 focus-within:ring-4 focus-within:ring-primary/10">
@@ -1281,7 +1267,7 @@ function SessionTitleEditor({
           onClick={() => sessionId && setEditing(true)}
           disabled={!sessionId}
           className="truncate rounded-md px-1 text-left text-lg font-bold tracking-tight text-foreground transition hover:bg-muted hover:text-primary disabled:cursor-not-allowed sm:text-xl"
-          title={sessionId ? "Click to rename session" : "Loading session..."}
+          title={sessionId ? "Click to rename session" : undefined}
         >
           {title || "Coach"}
         </button>

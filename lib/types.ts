@@ -1,7 +1,22 @@
 // Goal and Habit related types
 export type GoalPeriod = "1month" | "3months" | "6months" | "1year";
 export type HabitPriority = "low" | "medium" | "high";
-export type TimeRange = "anytime" | "morning" | "afternoon" | "evening";
+export type TimeRange = "anytime" | "morning" | "noon" | "afternoon";
+export type StoredTimeRange = TimeRange | "evening";
+
+export function normalizeTimeRange(value: string): TimeRange {
+  switch (value) {
+    case "morning":
+    case "noon":
+    case "afternoon":
+    case "anytime":
+      return value;
+    case "evening":
+      return "noon";
+    default:
+      return "anytime";
+  }
+}
 export type GoalCategory =
   | "language"
   | "fitness"

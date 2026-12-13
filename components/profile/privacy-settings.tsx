@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, Bot, Image, Loader2, Save, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowRight, Bot, Image, Save, ShieldCheck, UserRound } from "lucide-react";
 import { IntentLink } from "@/components/intent-link";
 import { ProfilePageHeader } from "@/components/profile/profile-page-header";
 import { useProfileOverview } from "@/components/profile/use-profile-overview";
@@ -35,9 +35,7 @@ export function PrivacySettings() {
   return (
     <>
       <ProfilePageHeader title="Privacy" description="Review how GoalPath uses account information and choose whether saved activity can personalize Coach." />
-      {loading && !overview ? (
-        <div className="space-y-4" aria-label="Loading privacy settings" aria-busy="true"><div className="h-52 animate-pulse rounded-[28px] border border-border bg-surface" /><div className="h-44 animate-pulse rounded-[28px] border border-border bg-surface" /></div>
-      ) : error && !overview ? (
+      {loading && !overview ? null : error && !overview ? (
         <div className="rounded-[24px] border border-coral/25 bg-coral/10 p-6" role="alert"><p className="text-sm font-semibold text-coral">{error}</p><button type="button" onClick={() => void reload()} className="mt-4 min-h-11 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-white">Try again</button></div>
       ) : overview ? (
         <div className="space-y-5">
@@ -63,7 +61,7 @@ export function PrivacySettings() {
                 aria-label="Use saved goals and activity to personalize Coach"
                 onClick={() => setPersonalizedCoach((current) => !current)}
                 disabled={saving}
-                className={`relative inline-flex min-h-11 w-[72px] shrink-0 items-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60 ${personalizedCoach ? "bg-primary" : "bg-foreground/20"}`}
+                className={`relative inline-flex min-h-11 w-[72px] shrink-0 items-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${personalizedCoach ? "bg-primary" : "bg-foreground/20"}`}
               >
                 <span className={`ml-1 inline-block size-8 rounded-full bg-surface shadow-sm transition-transform ${personalizedCoach ? "translate-x-8" : "translate-x-0"}`} />
               </button>
@@ -71,8 +69,8 @@ export function PrivacySettings() {
             {feedback && <p role={feedback.tone === "error" ? "alert" : "status"} className={`mt-5 rounded-2xl px-4 py-3 text-sm font-semibold ${feedback.tone === "error" ? "border border-coral/25 bg-coral/10 text-coral" : "border border-primary/20 bg-primary/10 text-primary"}`}>{feedback.message}</p>}
             <div className="mt-5 flex justify-end border-t border-border pt-5">
               <button type="button" onClick={() => void handleSave()} disabled={saving || personalizedCoach === overview.preferences.privacy.personalizedCoach} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-primary/20 transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-                {saving ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <Save aria-hidden="true" className="size-4" />}
-                {saving ? "Saving…" : "Save Privacy Preference"}
+                <Save aria-hidden="true" className="size-4" />
+                Save Privacy Preference
               </button>
             </div>
           </section>

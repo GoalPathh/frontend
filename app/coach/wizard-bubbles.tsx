@@ -6,7 +6,6 @@ import {
   ChevronRight,
   Clock,
   Flame,
-  Loader2,
   Plus,
   Sparkles,
   Target,
@@ -527,13 +526,6 @@ export function MilestoneSuggestionBubble({
         <p className="mb-3 text-[11px] font-medium leading-5 text-foreground/55">
           AI menyusun tonggak kecil yang bisa kamu tandai selesai secara bertahap. Selesaikan untuk menambah progress goal.
         </p>
-
-        {loading && (
-          <div className="flex items-center gap-2 py-2 text-foreground/60">
-            <Loader2 className="h-4 w-4 animate-spin" />{" "}
-            <span className="text-xs">Menyusun milestone…</span>
-          </div>
-        )}
 
         <div className="space-y-2">
           {suggestions.map((m, idx) => (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Award, BellRing, Bot, CheckCircle2, Clock, Loader2, X } from "lucide-react";
+import { AlertTriangle, Award, BellRing, Bot, CheckCircle2, Clock, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AppNotification, notificationService, NotificationType } from "@/lib/notificationService";
 
@@ -128,12 +128,7 @@ export function NotificationsPanel({ open, onClose }: NotificationsPanelProps) {
       </div>
 
       <div className="max-h-[26rem] overflow-y-auto p-3">
-        {loading ? (
-          <div className="flex items-center gap-2 rounded-[16px] border border-border bg-background/70 p-4 text-sm font-semibold text-foreground/60">
-            <Loader2 className="h-4 w-4 animate-spin text-primary" />
-            Loading notifications...
-          </div>
-        ) : error ? (
+        {loading ? null : error ? (
           <div className="rounded-[16px] border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200">
             {error}
           </div>
@@ -183,7 +178,7 @@ export function NotificationsPanel({ open, onClose }: NotificationsPanelProps) {
           disabled={saving || unreadCount === 0}
           className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary transition hover:text-primary/80 disabled:cursor-not-allowed disabled:text-foreground/35"
         >
-          {saving ? "Saving..." : "Mark all read"}
+          Mark all read
         </button>
       </div>
     </div>

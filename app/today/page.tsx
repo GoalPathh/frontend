@@ -10,7 +10,6 @@ import {
   Dumbbell,
   Flame,
   Globe2,
-  Moon,
   Palette,
   Sun,
   Target,
@@ -20,15 +19,19 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { GoalDetailTrigger } from "@/components/goals/goal-detail-trigger";
 import { IntentLink } from "@/components/intent-link";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { GoalCategory, TimeRange } from "@/lib/types";
+import { mapApiGoal, type ApiGoal } from "@/lib/goalService";
+import { GoalCategory, normalizeTimeRange, TimeRange } from "@/lib/types";
 import { getApiUrl } from "@/lib/api";
 import { TodayHabit, TodayPlan, TodayProfile } from "@/lib/todayService";
 import { TodayInteractiveClient } from "./client-interactive";
 
+type ApiTodayGoal = ApiGoal & Pick<TodayPlan["goals"][number], "todayCompletedHabits" | "todayTotalHabits">;
+type ApiTodayPlan = Omit<TodayPlan, "goals"> & { goals: ApiTodayGoal[] };
+
 const timeRangeMeta: Record<TimeRange, { label: string; Icon: typeof Sun; className: string }> = {
   morning: { label: "Morning Routine", Icon: Sun, className: "text-primary" },
-  afternoon: { label: "Noon Focus", Icon: Target, className: "text-primary" },
-  evening: { label: "Evening Reflection", Icon: Moon, className: "text-primary" },
+  noon: { label: "Noon Focus", Icon: Sun, className: "text-primary" },
+  afternoon: { label: "Afternoon", Icon: Target, className: "text-primary" },
   anytime: { label: "Anytime", Icon: Clock3, className: "text-primary" },
 };
 
@@ -54,10 +57,10 @@ function greetingName(profile: TodayProfile | null) {
 function groupHabitsByTime(habits: TodayHabit[]) {
   return habits.reduce<Record<TimeRange, TodayHabit[]>>(
     (groups, habit) => {
-      groups[habit.schedule.timeRange].push(habit);
+      groups[normalizeTimeRange(habit.schedule.timeRange)].push(habit);
       return groups;
     },
-    { morning: [], afternoon: [], evening: [], anytime: [] },
+    { morning: [], noon: [], afternoon: [], anytime: [] },
   );
 }
 
@@ -91,8 +94,15 @@ export default async function TodayPage() {
       throw new Error(`Failed to fetch today data: ${res.status}`);
     }
 
-    const payload = await res.json();
-    plan = payload.data as TodayPlan;
+    const payload = await res.json() as { data: ApiTodayPlan };
+    plan = {
+      ...payload.data,
+      goals: payload.data.goals.map((goal) => ({
+        ...mapApiGoal(goal),
+        todayCompletedHabits: goal.todayCompletedHabits,
+        todayTotalHabits: goal.todayTotalHabits,
+      })),
+    };
   } catch (err) {
     error = (err as Error).message;
   }
@@ -141,9 +151,11 @@ export default async function TodayPage() {
               <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
                 Hi {greetingName(profile)}
               </h1>
-              <p className="mt-3 max-w-2xl text-sm font-medium leading-7 text-foreground/60 sm:text-base">
-                {summary?.message ?? "Loading today's plan..."}
-              </p>
+              {summary?.message && (
+                <p className="mt-3 max-w-2xl text-sm font-medium leading-7 text-foreground/60 sm:text-base">
+                  {summary.message}
+                </p>
+              )}
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <Link href="/coach" className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-primary/90 active:translate-y-0">
                   Start Focus

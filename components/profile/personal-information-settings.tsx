@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type ChangeEvent } from "react";
-import { ImageUp, Loader2, Save, UserRound } from "lucide-react";
+import { ImageUp, Save, UserRound } from "lucide-react";
 import { UserAvatar } from "@/components/user-avatar";
 import { ProfilePageHeader } from "@/components/profile/profile-page-header";
 import { useProfileOverview } from "@/components/profile/use-profile-overview";
@@ -75,9 +75,7 @@ export function PersonalInformationSettings() {
     <>
       <ProfilePageHeader title="Personal Information" description="Update the name, username, and avatar shown across your GoalPath account." />
 
-      {loading && !overview ? (
-        <div className="h-80 animate-pulse rounded-[28px] border border-border bg-surface" aria-label="Loading profile information" aria-busy="true" />
-      ) : error && !overview ? (
+      {loading && !overview ? null : error && !overview ? (
         <div className="rounded-[24px] border border-coral/25 bg-coral/10 p-6" role="alert">
           <p className="text-sm font-semibold text-coral">{error}</p>
           <button type="button" onClick={() => void reload()} className="mt-4 min-h-11 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-white">Try again</button>
@@ -90,9 +88,9 @@ export function PersonalInformationSettings() {
               <p className="text-sm font-extrabold text-foreground">Profile avatar</p>
               <p className="mt-1 max-w-lg text-sm leading-6 text-foreground/55">Choose an image for your account. The image uploads securely to Cloudinary and is saved to your profile.</p>
               <input ref={fileRef} type="file" accept="image/*" onChange={(event) => void handleAvatarChange(event)} className="sr-only" aria-label="Choose profile avatar image" />
-              <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/25 bg-background px-4 py-2.5 text-sm font-bold text-primary transition hover:border-primary disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-                {uploading ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <ImageUp aria-hidden="true" className="size-4" />}
-                {uploading ? "Uploading…" : "Upload avatar"}
+              <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/25 bg-background px-4 py-2.5 text-sm font-bold text-primary transition hover:border-primary disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                <ImageUp aria-hidden="true" className="size-4" />
+                Upload avatar
               </button>
               <span className="ml-3 text-xs font-semibold text-foreground/45">JPG, PNG, or WebP · max 5 MB</span>
             </div>
@@ -113,9 +111,9 @@ export function PersonalInformationSettings() {
 
           <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
             <p className="inline-flex items-center gap-2 text-xs font-semibold text-foreground/50"><UserRound aria-hidden="true" className="size-4 text-primary" /> These details appear on your account and profile.</p>
-            <button type="submit" disabled={saving || uploading} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-primary/20 transition hover:bg-primary/90 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-              {saving ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <Save aria-hidden="true" className="size-4" />}
-              {saving ? "Saving…" : "Save Profile"}
+            <button type="submit" disabled={saving || uploading} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-primary/20 transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <Save aria-hidden="true" className="size-4" />
+              Save Profile
             </button>
           </div>
         </form>

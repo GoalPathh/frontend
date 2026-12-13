@@ -19,10 +19,10 @@ const daysOfWeek = [
 ];
 
 const timeRanges: { label: string; value: TimeRange }[] = [
-  { label: "Anytime", value: "anytime" },
   { label: "Morning", value: "morning" },
+  { label: "Noon", value: "noon" },
   { label: "Afternoon", value: "afternoon" },
-  { label: "Evening", value: "evening" },
+  { label: "Anytime", value: "anytime" },
 ];
 
 const priorities: { label: string; value: HabitPriority }[] = [

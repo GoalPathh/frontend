@@ -79,7 +79,7 @@ export function LoginForm() {
           disabled={loading}
           className="flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-primarySoft px-4 py-3 text-base font-extrabold text-white shadow-lg shadow-primary/25 transition hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-primary/20 active:translate-y-0"
         >
-          {loading ? "Signing In..." : "Sign In"}
+          Sign In
           <ArrowRight className="size-5" aria-hidden="true" />
         </button>
 

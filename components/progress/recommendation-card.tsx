@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BrainCircuit, CalendarCheck, Clock3, Loader2, RotateCcw, Sparkles, Target } from "lucide-react";
+import { ArrowRight, BrainCircuit, CalendarCheck, Clock3, RotateCcw, Sparkles, Target } from "lucide-react";
 import {
   progressAdaptationService,
   type AdaptationChanges,
   type AdaptationRecommendation,
 } from "@/lib/progressAdaptationService";
-import type { DateRange } from "@/lib/types";
+import { normalizeTimeRange, type DateRange } from "@/lib/types";
 
 const DAY_OPTIONS = [
   ["mon", "M"], ["tue", "T"], ["wed", "W"], ["thu", "T"], ["fri", "F"], ["sat", "S"], ["sun", "S"],
@@ -34,7 +34,7 @@ function initialChanges(recommendation: AdaptationRecommendation): AdaptationCha
   return {
     title: recommendation.changes.title ?? String(before.title ?? recommendation.habitTitle),
     duration: recommendation.changes.duration ?? Number(before.duration ?? 15),
-    timeRange: recommendation.changes.timeRange ?? (before.timeRange as AdaptationChanges["timeRange"]) ?? "anytime",
+    timeRange: normalizeTimeRange(String(recommendation.changes.timeRange ?? before.timeRange ?? "anytime")),
     activeDays: recommendation.changes.activeDays ?? (Array.isArray(before.activeDays) ? before.activeDays : []),
   };
 }
@@ -57,7 +57,7 @@ export function RecommendationCard({
 
   const changeSummary = [
     recommendation.changes.duration !== undefined && `${recommendation.changes.duration} min`,
-    recommendation.changes.timeRange && recommendation.changes.timeRange !== "anytime" && recommendation.changes.timeRange,
+    recommendation.changes.timeRange && recommendation.changes.timeRange !== "anytime" && normalizeTimeRange(recommendation.changes.timeRange),
     recommendation.changes.activeDays && `${recommendation.changes.activeDays.length} scheduled days`,
     recommendation.changes.title && "habit name update",
   ].filter(Boolean).join(" · ");
@@ -129,7 +129,7 @@ export function RecommendationCard({
                 <label className="block text-xs font-bold text-foreground">
                   Time of day
                   <select value={draft.timeRange ?? "anytime"} onChange={(event) => setDraft({ ...draft, timeRange: event.target.value as AdaptationChanges["timeRange"] })} className="mt-1.5 min-h-10 w-full rounded-lg border border-border bg-background px-3 text-sm font-medium outline-none focus:border-primary">
-                    <option value="anytime">Anytime</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option>
+                    <option value="morning">Morning</option><option value="noon">Noon</option><option value="afternoon">Afternoon</option><option value="anytime">Anytime</option>
                   </select>
                 </label>
               </div>
@@ -152,7 +152,7 @@ export function RecommendationCard({
           {!customizing && (
             <div className="mt-4 flex flex-wrap gap-2">
               <button type="button" disabled={busy} onClick={() => void apply()} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-primary px-4 text-xs font-extrabold text-white transition hover:bg-primary/90 disabled:opacity-60">
-                {busy ? <Loader2 className="size-3.5 animate-spin" /> : <BrainCircuit className="size-3.5" />}
+                <BrainCircuit className="size-3.5" />
                 Apply Recommendation
               </button>
               <button type="button" disabled={busy} onClick={() => setCustomizing(true)} className="min-h-10 rounded-full border border-border bg-surface px-4 text-xs font-bold text-foreground transition hover:border-primary hover:text-primary">Customize Plan</button>

@@ -6,7 +6,6 @@ import {
   ArrowRight,
   Check,
   Crown,
-  Loader2,
   LockKeyhole,
   Shield,
   Sparkles,
@@ -146,7 +145,7 @@ export function SubscriptionSettings({ upgradeStatus }: { upgradeStatus?: string
   }, []);
 
   const premiumPrice = useMemo(() => {
-    if (!subscription) return "Loading price…";
+    if (!subscription) return "—";
     return formatIdr(subscription.premiumPriceIdr);
   }, [subscription]);
   const latestPaymentMethod = payments.find((payment) => payment.payment_type)?.payment_type ?? null;
@@ -159,7 +158,7 @@ export function SubscriptionSettings({ upgradeStatus }: { upgradeStatus?: string
       const checkout = await subscriptionService.createCheckout();
       if (!SNAP_CLIENT_KEY) throw new Error("Midtrans is not configured in this frontend. Add NEXT_PUBLIC_MIDTRANS_CLIENT_KEY to enable checkout.");
       await loadMidtransSnapScript({ clientKey: SNAP_CLIENT_KEY, isProduction: SNAP_IS_PRODUCTION });
-      if (!window.snap?.pay) throw new Error("Midtrans checkout did not finish loading. Try again.");
+      if (!window.snap?.pay) throw new Error("Midtrans checkout is unavailable. Try again.");
       setCheckoutStatus("snap");
       window.snap.pay(checkout.token, {
         onSuccess: () => router.push("/profile/subscription?upgrade=success"),
@@ -207,9 +206,7 @@ export function SubscriptionSettings({ upgradeStatus }: { upgradeStatus?: string
 
       {subscriptionError && <p role="alert" className="mb-5 rounded-2xl border border-coral/25 bg-coral/10 px-4 py-3 text-sm font-semibold text-coral">{subscriptionError}</p>}
 
-      {loading && !subscription ? (
-        <div className="grid gap-5 lg:grid-cols-2" aria-label="Loading subscription information" aria-busy="true"><div className="h-80 animate-pulse rounded-[28px] border border-border bg-surface" /><div className="h-80 animate-pulse rounded-[28px] border border-border bg-surface" /></div>
-      ) : subscription ? (
+      {loading && !subscription ? null : subscription ? (
         <>
           <div className="grid gap-5 xl:grid-cols-[0.95fr_1.05fr]">
             <section className="rounded-[28px] border border-primary-soft/40 bg-surface p-5 shadow-card sm:p-7" aria-labelledby="current-plan-title">
@@ -234,16 +231,16 @@ export function SubscriptionSettings({ upgradeStatus }: { upgradeStatus?: string
                   subscription.isTrial ? (
                     <p className="text-sm font-semibold text-foreground/60">Your trial ends {formatDate(subscription.currentPeriodEnd)}. It will return to Free without an automatic charge.</p>
                   ) : subscription.status === "active" ? (
-                    <button type="button" onClick={() => void handleCancel()} disabled={cancelling} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-coral/30 bg-background px-5 py-2.5 text-sm font-extrabold text-coral transition hover:bg-coral/10 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2">
-                      {cancelling ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <LockKeyhole aria-hidden="true" className="size-4" />}
-                      {cancelling ? "Updating…" : "Cancel auto-renewal"}
+                    <button type="button" onClick={() => void handleCancel()} disabled={cancelling} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-coral/30 bg-background px-5 py-2.5 text-sm font-extrabold text-coral transition hover:bg-coral/10 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2">
+                      <LockKeyhole aria-hidden="true" className="size-4" />
+                      Cancel auto-renewal
                     </button>
                   ) : <p className="text-sm font-semibold text-foreground/60">Subscription status: {formatLabel(subscription.status)}.</p>
                 ) : (
-                  <button type="button" onClick={() => void handleSubscribe()} disabled={checkoutStatus !== "idle"} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-primary/20 transition hover:bg-primary/90 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-                    {checkoutStatus === "loading" ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : checkoutStatus === "snap" ? <Wallet aria-hidden="true" className="size-4" /> : <Crown aria-hidden="true" className="size-4" />}
-                    {checkoutStatus === "loading" ? "Preparing payment…" : checkoutStatus === "snap" ? "Complete payment in Midtrans" : "Upgrade to Premium"}
-                    {checkoutStatus === "idle" && <ArrowRight aria-hidden="true" className="size-4" />}
+                  <button type="button" onClick={() => void handleSubscribe()} disabled={checkoutStatus !== "idle"} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-primary/20 transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                    {checkoutStatus === "snap" ? <Wallet aria-hidden="true" className="size-4" /> : <Crown aria-hidden="true" className="size-4" />}
+                    {checkoutStatus === "snap" ? "Complete payment in Midtrans" : "Upgrade to Premium"}
+                    {checkoutStatus !== "snap" && <ArrowRight aria-hidden="true" className="size-4" />}
                   </button>
                 )}
                 <span className="text-xs font-semibold text-foreground/45">Payment processing through Midtrans.</span>

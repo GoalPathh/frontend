@@ -9,7 +9,7 @@ export function GoogleButton({ label, onClick, loading = false }: { label: strin
       <span className="grid size-5 place-items-center rounded-full bg-white text-sm font-black text-primary shadow-sm">
         G
       </span>
-      {loading ? "Connecting to Google..." : label}
+      {label}
     </button>
   );
 }

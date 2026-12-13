@@ -1,5 +1,5 @@
 import { apiRequest } from "@/lib/api";
-import type { DateRange } from "@/lib/types";
+import type { DateRange, StoredTimeRange } from "@/lib/types";
 import { USER_PROFILE_EVENT } from "@/lib/userService";
 
 export const PROGRESS_REFRESH_EVENT = "goalpath:progress-refresh";
@@ -7,7 +7,7 @@ export const PROGRESS_REFRESH_EVENT = "goalpath:progress-refresh";
 export type AdaptationChanges = {
   title?: string;
   duration?: number;
-  timeRange?: "anytime" | "morning" | "afternoon" | "evening";
+  timeRange?: StoredTimeRange;
   activeDays?: string[];
 };
 

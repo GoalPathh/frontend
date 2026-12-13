@@ -1,12 +1,12 @@
 import { apiRequest } from "./api";
-import { Goal, Habit } from "./types";
+import { Goal, Habit, normalizeTimeRange, StoredTimeRange } from "./types";
 
 type ApiHabit = {
   id: string;
   title: string;
   duration: number;
   difficulty: Habit["difficulty"];
-  time_range: Habit["schedule"]["timeRange"];
+  time_range: StoredTimeRange;
   reminder_time: string | null;
   active_days: string[] | null;
   priority: Habit["schedule"]["priority"];
@@ -41,6 +41,20 @@ export type TodayHabit = Habit & {
   goalTitle: string;
   completed: boolean;
 };
+
+type ApiTodayHabit = Omit<TodayHabit, "schedule"> & {
+  schedule: Omit<Habit["schedule"], "timeRange"> & { timeRange: StoredTimeRange };
+};
+
+function mapTodayHabit(habit: ApiTodayHabit): TodayHabit {
+  return {
+    ...habit,
+    schedule: {
+      ...habit.schedule,
+      timeRange: normalizeTimeRange(habit.schedule.timeRange),
+    },
+  };
+}
 
 export type TodayGoal = Goal & {
   todayCompletedHabits: number;
@@ -98,7 +112,7 @@ function mapApiGoal(row: ApiGoal): Goal {
       duration: habit.duration,
       difficulty: habit.difficulty,
       schedule: {
-        timeRange: habit.time_range,
+        timeRange: normalizeTimeRange(habit.time_range),
         reminderTime: habit.reminder_time ?? undefined,
         activeDays: habit.active_days ?? [],
         priority: habit.priority,
@@ -122,8 +136,8 @@ export const todayService = {
       profile: TodayProfile;
       summary: TodaySummary;
       goals: Array<ApiGoal & { todayCompletedHabits: number; todayTotalHabits: number }>;
-      habits: TodayHabit[];
-      focusQueue: TodayHabit[];
+      habits: ApiTodayHabit[];
+      focusQueue: ApiTodayHabit[];
       motivation: TodayMotivation;
     }>(`/today?tzOffset=${tzOffset}`);
 
@@ -136,8 +150,8 @@ export const todayService = {
         todayCompletedHabits: goal.todayCompletedHabits,
         todayTotalHabits: goal.todayTotalHabits,
       })),
-      habits: data.habits ?? [],
-      focusQueue: data.focusQueue ?? [],
+      habits: (data.habits ?? []).map(mapTodayHabit),
+      focusQueue: (data.focusQueue ?? []).map(mapTodayHabit),
       motivation: data.motivation,
     };
   },

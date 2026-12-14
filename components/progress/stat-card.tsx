@@ -9,12 +9,17 @@ interface StatCardProps {
 
 export function StatCard({ title, value, icon, accentClass }: StatCardProps) {
   return (
-    <div className="group rounded-[20px] border border-border bg-surface p-5 shadow-card transition hover:-translate-y-1 hover:shadow-soft">
-      <div className={`inline-flex items-center justify-center rounded-[14px] p-3 ${accentClass} mb-5`}>
-        {icon}
+    <div className="min-h-[104px] rounded-xl border border-border bg-surface p-3 sm:p-4">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className="text-[11px] font-semibold leading-4 text-foreground/80 sm:text-xs">{title}</p>
+        <span
+          aria-hidden="true"
+          className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg ${accentClass}`}
+        >
+          {icon}
+        </span>
       </div>
-      <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-foreground/50 mb-2">{title}</p>
-      <h3 className="text-3xl font-extrabold text-foreground">{value}</h3>
+      <p className="break-words text-2xl font-bold leading-tight text-foreground sm:text-3xl">{value}</p>
     </div>
   );
 }

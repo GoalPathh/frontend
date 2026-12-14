@@ -122,6 +122,7 @@ export interface ConsistencyPoint {
   date: string;
   completionRate: number;
   habitsCompleted: number;
+  habitsScheduled: number;
 }
 
 export interface UserProfile {

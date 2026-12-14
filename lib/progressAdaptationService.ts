@@ -20,6 +20,7 @@ export type AdaptationRecommendation = {
   type: "reduce_difficulty" | "optimize_schedule" | "habit_replacement" | "recovery_plan";
   title: string;
   reason: string;
+  priority?: number;
   changes: AdaptationChanges;
   before?: AdaptationChanges;
   status: "pending";

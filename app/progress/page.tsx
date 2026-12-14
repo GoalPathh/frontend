@@ -1,16 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
   AlertTriangle,
   ArrowRight,
-  BrainCog,
-  CalendarDays,
   CheckCircle2,
   Flame,
-  Sparkles,
   Trophy,
   TrendingUp,
 } from "lucide-react";
@@ -31,7 +28,7 @@ import { progressService, type ProgressOverview } from "@/lib/progressService";
 import { personaService } from "@/lib/personaService";
 import { PersonaCard } from "@/components/progress/persona-card";
 import { USER_PROFILE_EVENT } from "@/lib/userService";
-import { PROGRESS_REFRESH_EVENT, type ProgressAdaptation } from "@/lib/progressAdaptationService";
+import { PROGRESS_REFRESH_EVENT } from "@/lib/progressAdaptationService";
 import type { DateRange, PersonaResponse } from "@/lib/types";
 
 const DEFAULT_RANGE: DateRange = "last-7-days";
@@ -48,11 +45,7 @@ export default function ProgressPage() {
   const [loading, setLoading] = useState(true);
   const [fetchStatus, setFetchStatus] = useState<"idle" | "ok" | "error">("idle");
   const [reloadKey, setReloadKey] = useState(0);
-  const [adaptationGuidance, setAdaptationGuidance] = useState<ProgressAdaptation | null>(null);
-
-  const handleAdaptationLoaded = useCallback((data: ProgressAdaptation) => {
-    setAdaptationGuidance(data);
-  }, []);
+  const [hasOpenedDetails, setHasOpenedDetails] = useState(false);
 
   useEffect(() => {
     const requestedRange = new URLSearchParams(window.location.search).get("range");
@@ -166,63 +159,46 @@ export default function ProgressPage() {
       <main className="mx-auto mt-[92px] max-w-7xl px-5 md:px-10">
 
         {fetchStatus === "error" && !overview && (
-          <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-coral/30 bg-coral/5 px-4 py-3 text-sm text-coral">
+          <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-coral/30 bg-coral/5 px-4 py-3 text-sm text-coral">
             <span>Backend tidak terjangkau. Progress belum bisa dimuat.</span>
             <button
+              type="button"
               onClick={() => setReloadKey((key) => key + 1)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-coral px-3 py-1.5 text-[11px] font-extrabold text-white"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-coral px-4 text-xs font-bold text-white transition-colors hover:bg-coral/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               Coba lagi
             </button>
           </div>
         )}
 
-        <section className="mb-6 rounded-[24px] border border-border bg-surface p-5 shadow-card sm:p-7 lg:p-8">
-          <div className="grid gap-6 lg:grid-cols-[1fr_24rem] lg:items-center">
-            <div>
-              <div className="mb-4 inline-flex min-h-10 items-center gap-2 border-l-2 border-primary pl-3 text-[11px] font-extrabold uppercase tracking-[0.18em] text-primary">
-                <TrendingUp className="h-4 w-4" />
-                Progress dashboard
-              </div>
-
-              <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
-                See what is working, then repeat it.
-              </h1>
-
-              <p className="mt-4 max-w-2xl text-sm font-medium leading-7 text-foreground/60 sm:text-base">
-                Review streaks, goal momentum, habit consistency, and action signals from your real progress data.
-              </p>
-
-              <div className="mt-6 flex flex-wrap gap-3">
-                <span className="inline-flex items-center gap-2 rounded-full bg-background px-4 py-2 text-sm font-extrabold text-foreground">
-                  <CalendarDays className="h-4 w-4 text-primary" />
-                  {range.replace(/-/g, " ")}
-                </span>
-                <IntentLink
-                  href="/goals"
-                  prefetch
-                  className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-sm font-extrabold text-foreground transition hover:border-primary hover:text-primary"
-                >
-                  Manage goals
-                  <ArrowRight className="h-4 w-4" />
-                </IntentLink>
-              </div>
-
-              {summary && summary.atRiskGoals > 0 && (
-                <div className="mt-5 inline-flex items-start gap-2 rounded-2xl border border-coral/20 bg-coral/10 px-4 py-3 text-sm font-semibold text-coral">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
-                  {summary.atRiskGoals} goal{summary.atRiskGoals > 1 ? "s are" : " is"} behind pace in the current view.
-                </div>
-              )}
-            </div>
-
-            <DateRangeSelector selectedRange={range} onChange={setRange} />
-          </div>
+        <section aria-label="Progress controls" className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <DateRangeSelector selectedRange={range} onChange={setRange} />
+          <IntentLink
+            href="/goals"
+            prefetch
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-bold text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            Manage goals
+            <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </IntentLink>
         </section>
+
+        {summary && summary.atRiskGoals > 0 && (
+          <div role="status" className="mb-5 flex items-start gap-2 rounded-xl border border-coral/30 bg-coral/5 px-4 py-3 text-sm font-semibold text-coral">
+            <AlertTriangle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{summary.atRiskGoals} goal{summary.atRiskGoals > 1 ? "s are" : " is"} behind pace in the current view.</span>
+          </div>
+        )}
+
+        {loading && !overview && (
+          <p role="status" aria-live="polite" className="mb-5 rounded-xl border border-border bg-surface px-4 py-4 text-sm font-medium text-foreground/75">
+            Loading progress...
+          </p>
+        )}
 
         {overview && !emptyState && (
           <>
-            <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <section aria-label="Progress summary" className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
               <StatCard
                 title="Current Streak"
                 value={stats?.currentStreak ?? "0 Days"}
@@ -249,22 +225,17 @@ export default function ProgressPage() {
               />
             </section>
 
-            <section className="mb-6 rounded-[24px] border border-border bg-surface p-5 shadow-card sm:p-6">
-              <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div>
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.24em] text-primary">
-                    Goal Performance
-                  </p>
-                  <h2 className="mt-2 text-2xl font-extrabold text-foreground">
-                    Progress toward your goals
-                  </h2>
-                </div>
-                <div className="rounded-full border border-border bg-background px-4 py-2 text-sm font-bold text-foreground/60">
-                  {summary?.completedGoals ?? 0} completed â€¢ {summary?.atRiskGoals ?? 0} at risk
-                </div>
+            <section aria-labelledby="progress-goals-title" className="mb-5 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <h2 id="progress-goals-title" className="text-lg font-bold text-foreground">
+                  Your goals
+                </h2>
+                <p className="text-sm font-semibold text-foreground/75">
+                  {summary?.completedGoals ?? 0} completed <span aria-hidden="true">·</span> {summary?.atRiskGoals ?? 0} at risk
+                </p>
               </div>
 
-              <div className="grid gap-4 lg:grid-cols-3">
+              <div className="grid gap-3 lg:grid-cols-3">
                 {goals.map((goal) => (
                   <Link
                     key={goal.id}
@@ -277,116 +248,142 @@ export default function ProgressPage() {
                 ))}
               </div>
             </section>
+
+            {series.length > 0 ? (
+              <section className="mb-5 min-w-0">
+                <ConsistencyChart series={series} />
+              </section>
+            ) : (
+              <p role="status" className="mb-5 rounded-xl border border-dashed border-border bg-surface px-4 py-5 text-sm text-foreground/75">
+                No completion history for this date range yet.
+              </p>
+            )}
           </>
         )}
 
-        <section className="mb-6" data-testid="persona-card">
-          <PersonaCard
-            persona={persona}
-            loading={personaLoading}
-            onRefresh={handleRefreshPersona}
-            windowDays={personaWindowDays}
-            onWindowDaysChange={handleWindowDaysChange}
-          />
-        </section>
-
-        <AIAdaptationSection range={range} onAnalysisLoaded={handleAdaptationLoaded} />
-
-        {emptyState ? (
-          <section className="rounded-[32px] border border-border bg-surface p-12 text-center shadow-sm">
-            <div className="mx-auto mb-6 inline-flex h-20 w-20 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Activity className="h-10 w-10" />
+        {emptyState && (
+          <section className="mb-5 rounded-2xl border border-border bg-surface p-6 text-center sm:p-8">
+            <div className="mx-auto mb-4 inline-flex size-14 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Activity aria-hidden="true" className="size-7" />
             </div>
-            <h2 className="mb-3 text-2xl font-bold text-foreground">No progress data yet.</h2>
-            <p className="mb-6 text-foreground/60">
+            <h2 className="mb-2 text-xl font-bold text-foreground">No progress data yet.</h2>
+            <p className="mb-5 text-sm leading-6 text-foreground/75">
               Start your first goal to unlock progress analytics, streak tracking, and habit rankings.
             </p>
             <Link
               href="/goals/add"
-              className="inline-flex rounded-full bg-primary px-6 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-primary/90"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-primary px-5 text-sm font-bold text-white transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
-              Start Your First Goal
+              Start your first goal
             </Link>
           </section>
-        ) : overview ? (
-          <>
-            <section className="mb-6 grid gap-6 xl:grid-cols-[1.35fr_0.85fr] xl:items-start">
-              <div className="grid gap-6">
-                <ConsistencyChart series={series} />
+        )}
 
-                <div className="rounded-[20px] border border-border bg-surface p-5 shadow-card">
-                  <div className="mb-5 flex items-center justify-between gap-4">
-                    <div>
-                      <p className="text-[10px] font-extrabold uppercase tracking-[0.24em] text-primary">Achievements</p>
-                      <h3 className="mt-2 text-xl font-extrabold text-foreground">Unlocked badges</h3>
-                    </div>
-                    <Sparkles className="h-6 w-6 text-primary" />
+        <details
+          className="mb-6 overflow-hidden rounded-xl border border-border bg-surface"
+          onToggle={(event) => {
+            if (event.currentTarget.open) setHasOpenedDetails(true);
+          }}
+        >
+          <summary className="min-h-14 cursor-pointer px-4 py-3 text-foreground marker:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset">
+            <span className="block text-sm font-bold">More details</span>
+            <span className="mt-1 block text-xs font-medium text-foreground/70">
+              Persona, patterns, habits, and achievements
+            </span>
+          </summary>
+
+          {hasOpenedDetails && (
+            <div className="border-t border-border p-4 sm:p-5">
+              <section className="mb-5" data-testid="persona-card">
+                {personaLoading && !persona ? (
+                  <p role="status" className="rounded-xl border border-border bg-surface px-4 py-4 text-sm text-foreground/75">
+                    Loading persona insights...
+                  </p>
+                ) : (
+                  <PersonaCard
+                    persona={persona}
+                    loading={personaLoading}
+                    onRefresh={handleRefreshPersona}
+                    windowDays={personaWindowDays}
+                    onWindowDaysChange={handleWindowDaysChange}
+                  />
+                )}
+              </section>
+
+              <AIAdaptationSection range={range} />
+
+              {overview && !emptyState && (
+                <>
+                  <div className="mt-5 grid gap-4 xl:grid-cols-2">
+                    <section aria-labelledby="progress-achievements-title" className="rounded-xl border border-border bg-background p-4">
+                      <h3 id="progress-achievements-title" className="mb-4 text-base font-bold text-foreground">
+                        Achievements
+                      </h3>
+                      {achievements.length === 0 ? (
+                        <p role="status" className="rounded-lg border border-dashed border-border px-4 py-5 text-sm text-foreground/75">
+                          No badges unlocked yet.
+                        </p>
+                      ) : (
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          {achievements.map((achievement) => (
+                            <AchievementCard key={achievement.id} achievement={achievement} />
+                          ))}
+                        </div>
+                      )}
+                    </section>
+
+                    <section aria-labelledby="progress-insights-title" className="rounded-xl border border-border bg-background p-4">
+                      <h3 id="progress-insights-title" className="mb-4 text-base font-bold text-foreground">
+                        Activity insights
+                      </h3>
+                      {insights.length === 0 ? (
+                        <p role="status" className="rounded-lg border border-dashed border-border px-4 py-5 text-sm text-foreground/75">
+                          No activity insights for this date range yet.
+                        </p>
+                      ) : (
+                        <div className="grid gap-3">
+                          {insights.map((insight) => <AIInsightCard key={insight.id} insight={insight} />)}
+                        </div>
+                      )}
+                    </section>
                   </div>
 
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    {achievements.map((achievement) => (
-                      <AchievementCard key={achievement.id} achievement={achievement} />
-                    ))}
-                  </div>
-                </div>
-
-                <div className="rounded-[20px] border border-border bg-surface p-5 shadow-card">
-                  <div className="mb-5 flex items-center justify-between gap-4">
-                    <div>
-                      <p className="text-[10px] font-extrabold uppercase tracking-[0.24em] text-primary">
-                        {adaptationGuidance?.range === range && adaptationGuidance.analysisSource === "ai" ? "AI-enhanced guidance" : "Activity insights"}
-                      </p>
-                      <h3 className="mt-2 text-xl font-extrabold text-foreground">Smart guidance</h3>
-                    </div>
-                    <BrainCog className="h-6 w-6 text-primary" />
-                  </div>
-
-                  <div className="grid gap-4">
-                    {adaptationGuidance?.range === range && (
-                      <div className="rounded-[18px] border border-primary/15 bg-primary/[0.035] p-4">
-                        <p className="text-xs font-extrabold text-primary">{adaptationGuidance.analysisSource === "ai" ? "AI-generated summary" : "Evidence-based pattern analysis"}</p>
-                        <p className="mt-2 text-sm font-semibold leading-6 text-foreground">{adaptationGuidance.analysis.narrative}</p>
-                        {!adaptationGuidance.coachPersonalizationEnabled && <p className="mt-2 text-[11px] leading-5 text-foreground/50">Personalized Coach data is off; this analysis was calculated locally.</p>}
+                  <div className="mt-4 grid gap-4 xl:grid-cols-2">
+                    <section aria-labelledby="progress-habits-title" className="rounded-xl border border-border bg-background p-4">
+                      <h3 id="progress-habits-title" className="mb-4 text-base font-bold text-foreground">
+                        Your best habits
+                      </h3>
+                      <div className="space-y-3">
+                        {habits.length === 0 ? (
+                          <p role="status" className="rounded-lg border border-dashed border-border px-4 py-5 text-sm text-foreground/75">
+                            No completed habit pattern yet in this range.
+                          </p>
+                        ) : (
+                          habits.map((habit, index) => (
+                            <HabitRankingCard key={habit.id} rank={index + 1} habit={habit} />
+                          ))
+                        )}
                       </div>
-                    )}
-                    {(adaptationGuidance?.range === range && adaptationGuidance.analysis.insights.length > 0
-                      ? adaptationGuidance.analysis.insights
-                      : insights
-                    ).map((insight) => <AIInsightCard key={insight.id} insight={insight} />)}
-                  </div>
-                </div>
-              </div>
+                    </section>
 
-              <div className="grid gap-6">
-                <div className="rounded-[20px] border border-border bg-surface p-5 shadow-card">
-                  <div className="mb-5 flex items-center justify-between gap-4">
-                    <div>
-                      <p className="text-[10px] font-extrabold uppercase tracking-[0.24em] text-primary">
-                        Top Performing Habits
-                      </p>
-                      <h3 className="mt-2 text-xl font-extrabold text-foreground">Your best habits</h3>
-                    </div>
-                    <Sparkles className="h-6 w-6 text-primary" />
-                  </div>
-
-                  <div className="space-y-4">
-                    {habits.length === 0 ? (
-                      <div className="rounded-[18px] border border-dashed border-border bg-background p-4 text-sm text-foreground/60">
-                        No completed habit pattern yet in this range.
-                      </div>
+                    {heatmap.length > 0 ? (
+                      <ActivityHeatmap days={heatmap} />
                     ) : (
-                      habits.map((habit, index) => (
-                        <HabitRankingCard key={habit.id} rank={index + 1} habit={habit} />
-                      ))
+                      <section aria-labelledby="progress-activity-title" className="rounded-xl border border-border bg-background p-4">
+                        <h3 id="progress-activity-title" className="mb-3 text-base font-bold text-foreground">
+                          Habit activity
+                        </h3>
+                        <p role="status" className="rounded-lg border border-dashed border-border px-4 py-5 text-sm text-foreground/75">
+                          No habit activity recorded in this date range yet.
+                        </p>
+                      </section>
                     )}
                   </div>
-                </div>
-
-                <ActivityHeatmap days={heatmap} />
-              </div>
-            </section>
-          </>
-        ) : null}
+                </>
+              )}
+            </div>
+          )}
+        </details>
       </main>
 
       <BottomNavigation active="progress" />

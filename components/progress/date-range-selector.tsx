@@ -1,4 +1,3 @@
-import { CalendarDays } from "lucide-react";
 import type { DateRange } from "@/lib/types";
 
 interface DateRangeSelectorProps {
@@ -15,22 +14,16 @@ const OPTIONS: { label: string; shortLabel: string; value: DateRange }[] = [
 ];
 
 export function DateRangeSelector({ selectedRange, onChange }: DateRangeSelectorProps) {
-  const selectedLabel = OPTIONS.find((option) => option.value === selectedRange)?.label ?? "Last 7 Days";
-
   return (
-    <div className="rounded-[20px] border border-border bg-surface p-3 shadow-card">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm font-extrabold text-foreground">
-          <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-primary/10 text-primary">
-            <CalendarDays className="h-4 w-4" />
-          </span>
-          Date Range
-        </div>
-        <span className="hidden rounded-full bg-muted px-3 py-1 text-xs font-bold text-foreground/60 sm:inline-flex">
-          {selectedLabel}
-        </span>
-      </div>
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+      <span id="progress-date-range-label" className="text-sm font-semibold text-foreground">
+        Date range
+      </span>
+      <div
+        role="group"
+        aria-labelledby="progress-date-range-label"
+        className="grid grid-cols-5 gap-1.5"
+      >
         {OPTIONS.map((option) => {
           const isActive = selectedRange === option.value;
 
@@ -39,15 +32,16 @@ export function DateRangeSelector({ selectedRange, onChange }: DateRangeSelector
               key={option.value}
               type="button"
               onClick={() => onChange(option.value)}
-              className={`rounded-full px-3 py-2 text-xs font-extrabold transition ${
-                isActive
-                  ? "bg-primary text-white shadow-lg shadow-primary/20"
-                  : "bg-background text-foreground/60 hover:bg-muted hover:text-foreground"
-              }`}
+              aria-label={option.label}
+              title={option.label}
               aria-pressed={isActive}
+              className={`min-h-11 min-w-11 cursor-pointer rounded-lg border px-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+                isActive
+                  ? "border-primary bg-primary text-white"
+                  : "border-border bg-surface text-foreground hover:border-primary hover:bg-primary/5 active:bg-muted"
+              }`}
             >
-              <span className="sm:hidden">{option.shortLabel}</span>
-              <span className="hidden sm:inline">{option.shortLabel}</span>
+              {option.shortLabel}
             </button>
           );
         })}
